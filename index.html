@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Méthode Distinctive | Pro V3.2</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <style>
+        :root { --main: #5a67d8; --bg: #f7fafc; --card: #ffffff; --text: #2d3748; }
+        body.dark-mode { --bg: #1a202c; --card: #2d3748; --text: #f7fafc; }
+        body { background: var(--bg); color: var(--text); font-family: 'Cairo', sans-serif; direction: rtl; padding: 15px; transition: 0.3s; }
+        .app-wrapper { max-width: 850px; margin: auto; }
+        .header-main { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .logo { color: var(--main); margin: 0; }
+        .container { background: var(--card); padding: 20px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        textarea { width: 100%; height: 120px; border: 2px solid #e2e8f0; border-radius: 12px; padding: 12px; font-size: 1.1rem; background: var(--card); color: var(--text); box-sizing: border-box; outline: none; }
+        .settings-card { background: rgba(0,0,0,0.02); padding: 15px; border-radius: 15px; margin: 15px 0; }
+        .control-row { display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 15px; }
+        .group { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 5px; }
+        .colors-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px; }
+        .color-item { display: flex; flex-direction: column; align-items: center; font-size: 0.7rem; font-weight: bold; }
+        .actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 15px 0; }
+        .btn { flex: 1; padding: 12px; border: none; border-radius: 10px; color: white; cursor: pointer; font-weight: bold; min-width: 100px; text-align: center; font-size: 0.9rem; }
+        .btn-primary { background: var(--main); }
+        .btn-voice { background: #6b46c1; position: relative; }
+        .btn-warning { background: #ed8936; }
+        .btn-info { background: #38b2ac; }
+        .btn-dark { background: #4a5568; }
+        .share-actions { display: flex; gap: 10px; margin-top: 10px; }
+        .share-btn { flex: 1; padding: 10px; border-radius: 8px; border: none; color: white; cursor: pointer; font-weight: bold; text-align: center; text-decoration: none; }
+        .wa { background: #25D366; } .tg { background: #0088cc; }
+        .output-area { padding: 30px; border: 3px solid var(--main); border-radius: 15px; background: white; min-height: 100px; text-align: right; line-height: 2.3; color: black !important; white-space: pre-wrap; margin-top: 10px; }
+        .theme-btn { background: var(--main); color: white; border: none; padding: 8px; border-radius: 50%; cursor: pointer; width: 40px; height: 40px; font-size: 1.2rem; }
+        .archive-item { background: rgba(0,0,0,0.05); padding: 10px; border-radius: 8px; margin-top: 5px; display: flex; justify-content: space-between; align-items: center; }
+        .speaking-active { animation: pulse 1s infinite; background: #e53e3e !important; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        @media print { .no-print { display: none !important; } .print-only { display: block !important; padding: 20px; font-size: 35pt; color: black; text-align: right; line-height: 2; } }
+        .print-only { display: none; }
+    </style>
+</head>
+<body class="light-mode">
+
+<div class="app-wrapper">
+    <header class="no-print">
+        <div class="header-main">
+            <h1 class="logo">Méthode Distinctive</h1>
+            <button onclick="toggleTheme()" class="theme-btn">🌓</button>
+        </div>
+    </header>
+
+    <main class="container no-print">
+        <textarea id="inputText" oninput="colorizeText()" placeholder="ضع النص المشكل هنا..."></textarea>
+
+        <section class="settings-card">
+            <div class="control-row">
+                <div class="group">
+                    <label>الخط والحجم:</label>
+                    <select id="fontFamily" onchange="colorizeText()">
+                        <option value="'Amiri', serif">خط المصحف (أميري)</option>
+                        <option value="'Cairo', sans-serif">خط كايرو</option>
+                    </select>
+                    <input type="range" id="fontSizeRange" min="20" max="90" value="45" oninput="colorizeText()">
+                </div>
+                <div class="group">
+                    <label>نمط التلوين:</label>
+                    <select id="coloringStyle" onchange="colorizeText()">
+                        <option value="diacriticOnly">تلوين الحركة فقط</option>
+                        <option value="full">تلوين الحرف والحركة</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="colors-grid">
+                <div class="color-item"><label>فتحة</label><input type="color" id="fatha" value="#e74c3c" onchange="colorizeText()"></div>
+                <div class="color-item"><label>ضمة</label><input type="color" id="damma" value="#3498db" onchange="colorizeText()"></div>
+                <div class="color-item"><label>كسرة</label><input type="color" id="kasra" value="#f1c40f" onchange="colorizeText()"></div>
+                <div class="color-item"><label>سكون</label><input type="color" id="sukun" value="#95a5a6" onchange="colorizeText()"></div>
+                <div class="color-item"><label>تنوين</label><input type="color" id="tanwin" value="#e67e22" onchange="colorizeText()"></div>
+                <div class="color-item"><label>المدود</label><input type="color" id="mad" value="#9b59b6" onchange="colorizeText()"></div>
+                <div class="color-item"><label>النص</label><input type="color" id="charColor" value="#000000" onchange="colorizeText()"></div>
+            </div>
+        </section>
+
+        <div class="actions">
+            <button class="btn btn-primary" onclick="colorizeText()">تلوين ✨</button>
+            <button id="speakBtn" class="btn btn-voice" onclick="speakText()">استماع صوتي 🔊</button>
+            <button class="btn btn-warning" onclick="saveToApp()">حفظ 💾</button>
+            <button class="btn btn-info" onclick="openInNewWindow()">صفحة مستقلة 📄</button>
+            <button class="btn btn-dark" onclick="document.getElementById('imageInput').click()">📷 صورة</button>
+            <input type="file" id="imageInput" accept="image/*" style="display:none" onchange="processImage()">
+        </div>
+
+        <div class="share-actions">
+            <button onclick="shareWhatsApp()" class="share-btn wa">واتساب</button>
+            <button onclick="shareTelegram()" class="share-btn tg">تلغرام</button>
+            <button onclick="window.print()" class="share-btn generic">طباعة 🖨️</button>
+        </div>
+
+        <div id="result" class="output-area"></div>
+        
+        <div class="archive-section" style="margin-top:20px;">
+            <h3>📑 الأرشيف</h3>
+            <div id="archiveList"></div>
+        </div>
+    </main>
+    <div id="printArea" class="print-only"></div>
+</div>
+
+<script>
+    let db = JSON.parse(localStorage.getItem('distinctive_db')) || [];
+    let voices = [];
+
+    function toggleTheme() { document.body.classList.toggle('dark-mode'); }
+
+    // تحميل الأصوات مسبقاً لحل مشكلة المتصفحات
+    function loadVoices() {
+        voices = window.speechSynthesis.getVoices();
+    }
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+    loadVoices();
+
+    function colorizeText() {
+        const text = document.getElementById('inputText').value;
+        const style = document.getElementById('coloringStyle').value;
+        const charColor = document.getElementById('charColor').value;
+        const mColor = document.getElementById('mad').value;
+        const fSize = document.getElementById('fontSizeRange').value;
+        const fFamily = document.getElementById('fontFamily').value;
+
+        const diacritics = {
+            '\u064E': document.getElementById('fatha').value, '\u064F': document.getElementById('damma').value,
+            '\u0650': document.getElementById('kasra').value, '\u0652': document.getElementById('sukun').value,
+            '\u064B': document.getElementById('tanwin').value, '\u064C': document.getElementById('tanwin').value,
+            '\u064D': document.getElementById('tanwin').value, '\u0651': "#000000"
+        };
+
+        let html = "";
+        const chars = Array.from(text);
+        for (let i = 0; i < chars.length; i++) {
+            let char = chars[i];
+            let next = chars[i+1];
+            if (diacritics[char]) continue;
+
+            if (next && diacritics[next]) {
+                let vCol = diacritics[next];
+                if (style === 'full') html += `<span style="color:${vCol}">${char}${next}</span>`;
+                else html += `<span style="color:${charColor}">${char}</span><span style="color:${vCol}">${next}</span>`;
+                i++;
+            } else if (['ا', 'و', 'ي', 'ى'].includes(char)) {
+                html += `<span style="color:${mColor}">${char}</span>`;
+            } else {
+                html += `<span style="color:${charColor}">${char}</span>`;
+            }
+        }
+        const res = document.getElementById('result');
+        res.innerHTML = html; res.style.fontSize = fSize + 'px'; res.style.fontFamily = fFamily;
+        document.getElementById('printArea').innerHTML = html;
+    }
+
+    // دالة القراءة المحدثة
+    function speakText() {
+        const text = document.getElementById('inputText').value;
+        if (!text) return alert("يرجى كتابة نص أولاً");
+
+        window.speechSynthesis.cancel(); // إيقاف أي قراءة سابقة
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'ar-SA';
+        utterance.rate = 0.85; // سرعة مناسبة للتعليم
+
+        // محاولة اختيار صوت عربي جودة عالية
+        const arabicVoice = window.speechSynthesis.getVoices().find(v => v.lang.includes('ar'));
+        if (arabicVoice) utterance.voice = arabicVoice;
+
+        const btn = document.getElementById('speakBtn');
+        utterance.onstart = () => btn.classList.add('speaking-active');
+        utterance.onend = () => btn.classList.remove('speaking-active');
+        utterance.onerror = () => btn.classList.remove('speaking-active');
+
+        window.speechSynthesis.speak(utterance);
+    }
+
+    async function processImage() {
+        const file = document.getElementById('imageInput').files[0];
+        if(!file) return;
+        const worker = await Tesseract.createWorker('ara');
+        const ret = await worker.recognize(file);
+        document.getElementById('inputText').value = ret.data.text;
+        await worker.terminate();
+        colorizeText();
+    }
+
+    function shareWhatsApp() { window.open(`https://wa.me/?text=${encodeURIComponent(document.getElementById('inputText').value)}`); }
+    function shareTelegram() { window.open(`https://t.me/share/url?url=${encodeURIComponent(document.getElementById('inputText').value)}`); }
+
+    function openInNewWindow() {
+        const win = window.open('', '_blank');
+        win.document.write(`<html dir="rtl"><head><style>body{font-family:serif; font-size:40px; padding:50px; text-align:right; line-height:2;}</style></head><body>${document.getElementById('result').innerHTML}</body></html>`);
+    }
+
+    function saveToApp() {
+        db.push({ text: document.getElementById('inputText').value, date: new Date().toLocaleString() });
+        localStorage.setItem('distinctive_db', JSON.stringify(db));
+        renderArchive();
+    }
+
+    function renderArchive() {
+        document.getElementById('archiveList').innerHTML = db.map((item, idx) => `
+            <div class="archive-item">
+                <span>${item.text.substring(0,25)}...</span>
+                <button onclick="loadText(${idx})" style="background:#5a67d8; color:white; border:none; padding:5px 10px; border-radius:5px; cursor:pointer;">فتح</button>
+            </div>
+        `).reverse().join('');
+    }
+    function loadText(idx) { document.getElementById('inputText').value = db[idx].text; colorizeText(); }
+
+    window.onload = () => { renderArchive(); colorizeText(); };
+</script>
+</body>
+</html>
